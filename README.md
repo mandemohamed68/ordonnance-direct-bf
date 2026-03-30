@@ -13,8 +13,8 @@ Plateforme de télé-exécution d'ordonnances médicales pour le Burkina Faso. P
 ### Installation & Lancement
 ```bash
 # Cloner le dépôt
-git clone https://github.com/mandemohamed68/Ordoonnance-direct.git
-cd Ordoonnance-direct
+git clone https://github.com/mandemohamed68/ordonnance-direct-bf.git
+cd ordonnance-direct-bf
 
 # Installer les dépendances
 npm install
