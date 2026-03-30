@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ordonnance Direct – Burkina Faso</title>
+  <link rel="stylesheet" href="/css/styles.css"/>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loading-screen" class="loading-screen">
+  <div class="loading-logo">
+    <svg width="72" height="72" viewBox="0 0 100 100" fill="none">
+      <rect width="100" height="100" rx="24" fill="#10b981"/>
+      <path d="M30 50H70" stroke="white" stroke-width="12" stroke-linecap="round"/>
+      <path d="M50 30V70" stroke="white" stroke-width="12" stroke-linecap="round"/>
+      <path d="M35 78V84H65L73 78" stroke="white" stroke-width="5" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <p class="loading-text">Chargement...</p>
+  <div class="spinner"></div>
+</div>
+
+<!-- TOAST -->
+<div id="toast-container"></div>
+
+<!-- APP -->
+<div id="app" style="display:none;">
+
+  <!-- HEADER -->
+  <header id="main-header" style="display:none;">
+    <div class="header-inner">
+      <div class="header-logo" onclick="goHome()">
+        <div class="logo-icon">
+          <svg width="22" height="22" viewBox="0 0 100 100" fill="none">
+            <rect width="100" height="100" rx="24" fill="white"/>
+            <path d="M30 50H70" stroke="#10b981" stroke-width="14" stroke-linecap="round"/>
+            <path d="M50 30V70" stroke="#10b981" stroke-width="14" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <span class="logo-title">Ordonnance Direct</span>
+          <span class="logo-sub">Burkina Faso</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <button id="btn-notif" class="btn-ghost btn-sm btn-icon" title="Notifications" onclick="toggleNotifPanel()" style="position:relative;">
+          <i data-lucide="bell"></i>
+          <span id="notif-badge" class="notif-badge" style="display:none;">0</span>
+        </button>
+        <div id="header-user" class="header-user"></div>
+        <button id="btn-switch-role" class="btn-ghost btn-sm" style="display:none;" onclick="handleSwitchRole()">
+          <i data-lucide="refresh-cw"></i> Rôle
+        </button>
+        <button id="btn-legal" class="btn-ghost btn-sm" onclick="showModal('modal-legal')">Légal</button>
+        <button id="btn-logout" class="btn-ghost btn-sm btn-icon" title="Déconnexion" onclick="handleLogout()">
+          <i data-lucide="log-out"></i>
+        </button>
+      </div>
+    </div>
+    <!-- Notification panel -->
+    <div id="notif-panel" class="notif-panel" style="display:none;"></div>
+  </header>
+
+  <!-- PAGE LOGIN -->
+  <main id="page-login" class="page page-dark" style="display:none;">
+    <div class="login-bg">
+      <div class="login-blob login-blob-1"></div>
+      <div class="login-blob login-blob-2"></div>
+    </div>
+    <div class="login-outer">
+      <!-- Branding -->
+      <div class="login-brand">
+        <div class="login-brand-logo">
+          <svg width="48" height="48" viewBox="0 0 100 100" fill="none">
+            <rect width="100" height="100" rx="24" fill="white"/>
+            <path d="M30 50H70" stroke="#10b981" stroke-width="14" stroke-linecap="round"/>
+            <path d="M50 30V70" stroke="#10b981" stroke-width="14" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h1 class="login-title">Ordonnance<br/>Direct</h1>
+        <p class="login-sub">La 1ère plateforme de télé-exécution d'ordonnances au Burkina Faso.</p>
+        <div class="login-features">
+          <div class="login-feat"><div class="feat-icon feat-green"><i data-lucide="truck"></i></div><span>Livraison à domicile</span></div>
+          <div class="login-feat"><div class="feat-icon feat-sky"><i data-lucide="shield-check"></i></div><span>Sécurisé &amp; certifié</span></div>
+          <div class="login-feat"><div class="feat-icon feat-amber"><i data-lucide="clock"></i></div><span>24h/24 – 7j/7</span></div>
+        </div>
+        <div class="demo-accounts">
+          <p class="demo-title"><i data-lucide="info"></i> Comptes démo</p>
+          <div class="demo-list">
+            <div class="demo-item" onclick="fillDemo('mandemohamed68@gmail.com','password123')">
+              <span class="demo-role admin">Admin</span>
+              <span>mandemohamed68@gmail.com</span>
+            </div>
+            <div class="demo-item" onclick="fillDemo('awa.kone@test.bf','password123')">
+              <span class="demo-role patient">Patient</span>
+              <span>awa.kone@test.bf</span>
+            </div>
+            <div class="demo-item" onclick="fillDemo('bsawadogo@pharma.bf','password123')">
+              <span class="demo-role pharmacist">Pharmacien</span>
+              <span>bsawadogo@pharma.bf</span>
+            </div>
+            <div class="demo-item" onclick="fillDemo('itraore@livraison.bf','password123')">
+              <span class="demo-role delivery">Livreur</span>
+              <span>itraore@livraison.bf</span>
+            </div>
+            <div class="demo-item" onclick="fillDemo('pharmacist2@pharma.bf','password123')">
+              <span class="demo-role pharmacist">Pharmacien 2</span>
+              <span>pharmacist2@pharma.bf</span>
+            </div>
+            <div class="demo-item" onclick="fillDemo('patient2@test.bf','password123')">
+              <span class="demo-role patient">Patient 2</span>
+              <span>patient2@test.bf</span>
+            </div>
+          </div>
+          <p class="demo-pwd">Mot de passe : <strong>password123</strong></p>
+        </div>
+      </div>
+
+      <!-- Formulaire -->
+      <div class="login-form-card">
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Se connecter</button>
+          <button class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">Créer un compte</button>
+        </div>
+
+        <!-- CONNEXION -->
+        <div id="auth-login-form">
+          <form onsubmit="event.preventDefault(); handleEmailLogin();" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="login-email">Adresse email</label>
+              <div class="input-icon-wrap">
+                <i data-lucide="mail"></i>
+                <input class="form-control" id="login-email" type="email" placeholder="exemple@email.com" autocomplete="email"/>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="login-password">Mot de passe</label>
+              <div class="input-icon-wrap">
+                <i data-lucide="lock"></i>
+                <input class="form-control" id="login-password" type="password" placeholder="••••••••" autocomplete="current-password"/>
+                <button type="button" class="toggle-pass" onclick="togglePass('login-password',this)"><i data-lucide="eye"></i></button>
+              </div>
+            </div>
+            <div style="text-align:right;margin-bottom:1rem;">
+              <button type="button" class="link-btn" onclick="showForgotModal()">Mot de passe oublié ?</button>
+            </div>
+            <button class="btn-primary w-full justify-center" id="btn-email-login" type="submit">
+              <i data-lucide="log-in"></i> Se connecter
+            </button>
+          </form>
+          <p class="auth-switch-text">Pas encore de compte ? <button type="button" class="link-btn" onclick="switchAuthTab('register')">Créer un compte</button></p>
+        </div>
+
+        <!-- INSCRIPTION -->
+        <div id="auth-register-form" style="display:none;">
+          <form onsubmit="event.preventDefault(); handleEmailRegister();" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="reg-name">Nom complet *</label>
+              <div class="input-icon-wrap">
+                <i data-lucide="user"></i>
+                <input class="form-control" id="reg-name" type="text" placeholder="Votre nom et prénom" autocomplete="name"/>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="reg-email">Adresse email *</label>
+              <div class="input-icon-wrap">
+                <i data-lucide="mail"></i>
+                <input class="form-control" id="reg-email" type="email" placeholder="exemple@email.com" autocomplete="email"/>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="reg-password">Mot de passe (min. 6 car.) *</label>
+              <div class="input-icon-wrap">
+                <i data-lucide="lock"></i>
+                <input class="form-control" id="reg-password" type="password" placeholder="••••••••" autocomplete="new-password"/>
+                <button type="button" class="toggle-pass" onclick="togglePass('reg-password',this)"><i data-lucide="eye"></i></button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="reg-password2">Confirmer le mot de passe *</label>
+              <div class="input-icon-wrap">
+                <i data-lucide="lock"></i>
+                <input class="form-control" id="reg-password2" type="password" placeholder="••••••••" autocomplete="new-password"/>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="reg-phone">Téléphone</label>
+              <div class="input-icon-wrap">
+                <i data-lucide="phone"></i>
+                <input class="form-control" id="reg-phone" type="tel" placeholder="+226 70 00 00 00"/>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="reg-role">Je suis</label>
+              <div class="input-icon-wrap">
+                <i data-lucide="users"></i>
+                <select class="form-control" id="reg-role" style="padding-left:2.5rem;">
+                  <option value="patient">Patient</option>
+                  <option value="pharmacist">Pharmacien</option>
+                  <option value="delivery">Livreur</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn-primary w-full justify-center" id="btn-email-register" type="submit">
+              <i data-lucide="user-plus"></i> Créer mon compte
+            </button>
+          </form>
+          <p class="auth-switch-text">Déjà un compte ? <button type="button" class="link-btn" onclick="switchAuthTab('login')">Se connecter</button></p>
+        </div>
+
+        <p class="login-secure">
+          <i data-lucide="shield-check" class="icon-sm text-green"></i>
+          Connexion sécurisée · Données chiffrées
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <!-- PAGE ROLE SELECTION -->
+  <main id="page-role" class="page page-light" style="display:none;">
+    <div class="role-container">
+      <div class="role-header">
+        <div class="role-logo">
+          <svg width="40" height="40" viewBox="0 0 100 100" fill="none">
+            <rect width="100" height="100" rx="24" fill="#10b981"/>
+            <path d="M30 50H70" stroke="white" stroke-width="14" stroke-linecap="round"/>
+            <path d="M50 30V70" stroke="white" stroke-width="14" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h2>Bienvenue sur Ordonnance Direct</h2>
+        <p>Choisissez votre profil pour continuer</p>
+      </div>
+      <div id="role-cards" class="role-cards"></div>
+    </div>
+  </main>
+
+  <!-- DASHBOARDS -->
+  <main id="page-patient"    class="page page-app" style="display:none;"></main>
+  <main id="page-pharmacist" class="page page-app" style="display:none;"></main>
+  <main id="page-delivery"   class="page page-app" style="display:none;"></main>
+  <main id="page-admin"      class="page page-app" style="display:none;"></main>
+
+  <!-- MAINTENANCE -->
+  <main id="page-maintenance" class="page page-light" style="display:none;">
+    <div class="maintenance-wrap">
+      <div class="maintenance-icon"><i data-lucide="power"></i></div>
+      <h2>Maintenance en cours</h2>
+      <p id="maintenance-msg">Notre plateforme est en maintenance. Revenez plus tard.</p>
+      <button onclick="showPage('page-login')" class="btn-outline">Retour</button>
+    </div>
+  </main>
+
+  <!-- MODAL LEGAL -->
+  <div id="modal-legal" class="modal-overlay" style="display:none;" onclick="closeModalOverlay(event,'modal-legal')">
+    <div class="modal-box modal-large">
+      <div class="modal-header">
+        <h3>Mentions Légales</h3>
+        <button class="modal-close" onclick="hideModal('modal-legal')"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body legal-text">
+        <h4>Ordonnance Direct – Télé-Pharmacie</h4>
+        <p><strong>Éditeur :</strong> Ordonnance Direct SARL, Burkina Faso</p>
+        <p><strong>Siège :</strong> Ouagadougou, Burkina Faso</p>
+        <p><strong>Contact :</strong> support@ordonnancedirect.bf</p>
+        <h4>Conditions d'utilisation</h4>
+        <p>La plateforme met en relation patients et pharmacies agréées pour la télé-exécution d'ordonnances médicales et la livraison à domicile de médicaments au Burkina Faso.</p>
+        <h4>Protection des données</h4>
+        <p>Vos données sont traitées conformément à la réglementation en vigueur. Elles ne sont partagées qu'avec les prestataires nécessaires à l'exécution du service.</p>
+        <h4>Responsabilité</h4>
+        <p>Ordonnance Direct est une plateforme technologique. Toute décision médicale relève exclusivement du corps médical habilité.</p>
+        <p><strong>Urgences :</strong> 112 / 17 / 18</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL RESET PASSWORD -->
+  <div id="modal-reset" class="modal-overlay" style="display:none;" onclick="closeModalOverlay(event,'modal-reset')">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Réinitialiser le mot de passe</h3>
+        <button class="modal-close" onclick="hideModal('modal-reset')"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <p style="color:var(--slate-500);margin-bottom:1rem;">Entrez votre email pour recevoir un lien de réinitialisation.</p>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <div class="input-icon-wrap">
+            <i data-lucide="mail"></i>
+            <input class="form-control" id="reset-email" type="email" placeholder="votre@email.com"/>
+          </div>
+        </div>
+        <button class="btn-primary w-full justify-center" onclick="handleForgotPassword()">
+          <i data-lucide="send"></i> Envoyer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUPPORT FAB -->
+  <div id="support-fab" style="display:none;">
+    <button id="btn-support-open" class="fab-btn" title="Support Client" onclick="toggleSupport()">
+      <i data-lucide="message-circle"></i>
+    </button>
+    <div id="support-chat-panel" class="support-panel" style="display:none;">
+      <div class="support-header">
+        <button class="support-close" onclick="toggleSupport()"><i data-lucide="x"></i></button>
+        <div class="support-icon"><i data-lucide="message-circle"></i></div>
+        <h4>Support Client</h4>
+        <p>Nous répondons en quelques minutes.</p>
+      </div>
+      <div id="support-messages" class="support-messages">
+        <div class="msg-bubble msg-agent">Bonjour ! Comment pouvons-nous vous aider ?</div>
+      </div>
+      <form class="support-input-row" onsubmit="event.preventDefault(); sendSupportMessage();">
+        <input id="support-input" type="text" placeholder="Écrivez votre message..." autocomplete="off"/>
+        <button type="submit" class="btn-primary btn-icon"><i data-lucide="send"></i></button>
+      </form>
+    </div>
+  </div>
+
+</div><!-- #app -->
+
+<!-- Scripts -->
+<!-- Offline fallback: if CDN fails, use local copy -->
+<script>
+  // Service Worker registration for offline support
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    });
+  }
+</script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/utils.js"></script>
+<script src="/js/patient.js"></script>
+<script src="/js/pharmacist.js"></script>
+<script src="/js/delivery.js"></script>
+<script src="/js/admin.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>

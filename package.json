@@ -1,0 +1,19 @@
+{
+  "name": "ordonnance-direct",
+  "version": "2.0.0",
+  "description": "Plateforme de télé-exécution d'ordonnances - Burkina Faso (sans Firebase)",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node start.js",
+    "dev": "node server/index.js",
+    "server": "node server/index.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2",
+    "cors": "^2.8.5",
+    "multer": "^1.4.5-lts.1",
+    "uuid": "^9.0.1"
+  }
+}
